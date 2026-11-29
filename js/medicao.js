@@ -2,6 +2,8 @@
 // Arquivo separado e sem script inline por causa da CSP (vercel.json). O GA4 e as tags ficam no
 // Tag Manager; aqui só o consentimento, o aviso e os eventos de contato no dataLayer.
 // Sem GTM_ID nada carrega e o aviso não aparece.
+// Contagem de contatos (29/11/2026): cada clique em contato também avisa o painel da Zyphy, sem
+// cookie e sem dado do visitante (parte 3b). É o que diz de onde veio cada contato, por campanha.
 (function(){
   var GTM_ID = 'GTM-KT6KVFMX'; // contêiner "zyphy.com.br" da conta Zyphy (contato.zyphy), criado em 10/11/2026
   var CHAVE = 'zyphy_consentimento', VERSAO = 1, VALIDADE_DIAS = 365;
@@ -60,7 +62,64 @@
     var e = { event: evento, pagina: location.pathname };
     for (var k in dados) if (Object.prototype.hasOwnProperty.call(dados, k)) e[k] = dados[k];
     dl.push(e);
+    contarContato(evento, dados);
   };
+
+  // 3b. Contagem de contatos no painel da Zyphy (função contato-site do zyphy-painel). Não depende
+  // do aviso de cookies porque não usa cookie nem guarda nada da pessoa: vai o tipo do contato, o
+  // lugar do botão, a página, a página de entrada, como a visita chegou (anúncio, Google, outro
+  // site, direto) e um código sorteado que vive só nesta aba (sessionStorage) e some ao fechar.
+  // Nunca vai o endereço completo, o código do clique no anúncio (gclid) nem o que foi escrito no
+  // formulário. O painel só aceita o que vem deste site (cabeçalho Origin).
+  var PAINEL = 'https://gkqmdkjnptceshwhdffn.supabase.co/functions/v1/contato-site';
+  var CHAVE_VISITA = 'zyphy_visita';
+  var TIPO = { clique_whatsapp: 'whatsapp', clique_email: 'email', clique_telefone: 'telefone', envio_formulario: 'formulario' };
+  var BUSCAS = /(^|\.)(bing|duckduckgo|yahoo|ecosia|yandex|startpage|baidu)\.|(^|\.)search\.brave\.com$/;
+
+  function sorteio(){
+    var letras = 'abcdefghijklmnopqrstuvwxyz0123456789', n = [], t = '';
+    try { n = crypto.getRandomValues(new Uint8Array(12)); } catch (e) { for (var i = 0; i < 12; i++) n[i] = Math.floor(Math.random() * 256); }
+    for (var j = 0; j < 12; j++) t += letras.charAt(n[j] % 36);
+    return t;
+  }
+  // Como a visita chegou, olhando só a primeira página aberta nesta aba
+  function chegada(){
+    var q, dominio = '';
+    try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+    if (q && q.get('zyphy_teste') === '1') return { o: 'teste', d: null };
+    if (q && (q.has('gclid') || q.has('gbraid') || q.has('wbraid') || q.has('gad_source'))) return { o: 'anuncio', d: 'gad_source=1' };
+    try { dominio = document.referrer ? new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, '') : ''; } catch (e) {}
+    if (!dominio) return { o: 'direto', d: null };
+    // veio de outra página deste site sem visita guardada: a aba perdeu de onde veio
+    if (dominio === location.hostname.toLowerCase().replace(/^www\./, '')) return { o: 'direto', d: 'mesmo-site' };
+    if (/(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(dominio)) return { o: 'google', d: null };
+    if (!/^[a-z0-9.-]{1,100}$/.test(dominio)) return { o: 'outro_site', d: null };
+    return { o: BUSCAS.test(dominio) ? 'outra_busca' : 'outro_site', d: dominio };
+  }
+  // A visita desta aba: sorteada na primeira página e lida de volta nas seguintes
+  var visita = (function(){
+    var v = null;
+    try { v = JSON.parse(sessionStorage.getItem(CHAVE_VISITA) || 'null'); } catch (e) {}
+    if (v && /^[a-z0-9]{8,32}$/.test(v.v || '') && typeof v.o === 'string') return v;
+    var c = chegada();
+    v = { v: sorteio(), o: c.o, d: c.d, e: location.pathname };
+    try { sessionStorage.setItem(CHAVE_VISITA, JSON.stringify(v)); } catch (e) {}
+    return v;
+  })();
+  function contarContato(evento, dados){
+    var tipo = TIPO[evento];
+    if (!tipo || location.protocol !== 'https:' || !navigator.sendBeacon) return;
+    var lingua = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
+    var corpo = {
+      tipo: tipo, pagina: location.pathname, entrada: visita.e, origem: visita.o, visita: visita.v,
+      aparelho: /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'celular' : 'computador'
+    };
+    if (dados && dados.posicao) corpo.posicao = String(dados.posicao);
+    if (visita.d) corpo.detalhe = visita.d;
+    if (lingua === 'pt' || lingua === 'es' || lingua === 'en') corpo.idioma = lingua;
+    // texto puro (sem preflight); se o envio falhar, o clique no botão segue normal
+    try { navigator.sendBeacon(PAINEL, JSON.stringify(corpo)); } catch (e) {}
+  }
   document.addEventListener('click', function(ev){
     var el = ev.target && ev.target.closest ? ev.target.closest('[data-conversao],a[href]') : null;
     if (!el) return;
