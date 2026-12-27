@@ -23,6 +23,8 @@
       if(v('whatsapp'))t+='\nMeu WhatsApp: '+v('whatsapp');
       // medição: o envio vale depois da validação, sem dado pessoal (só os serviços marcados)
       if(window.zyphyMedir)window.zyphyMedir('envio_formulario',{posicao:'formulario',servicos:serv.join(', ')});
+      // o código que mostra que a mensagem chegou (js/codigo-whatsapp.js)
+      if(window.codigoWhatsapp)t=window.codigoWhatsapp.naMensagem(t);
       window.open('https://wa.me/5511942988665?text='+encodeURIComponent(t),'_blank','noopener');
     });
   }
