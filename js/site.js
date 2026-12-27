@@ -15,11 +15,13 @@
       var v=function(n){var el=f.elements[n];return el&&el.value?el.value.trim():'';};
       if(!f.elements['lgpd'].checked){msg.textContent='Marque que leu a política de privacidade pra continuar.';f.elements['lgpd'].focus();return;}
       if(!v('nome')){msg.textContent='Escreve o seu nome pra gente saber com quem fala.';f.elements['nome'].focus();return;}
+      if(f.elements['empresa']&&f.elements['empresa'].required&&!v('empresa')){msg.textContent='Escreve o nome da sua empresa.';f.elements['empresa'].focus();return;}
       msg.textContent='';
       var serv=[].slice.call(f.querySelectorAll('input[name=servico]:checked')).map(function(i){return i.value;});
       var t=(f.getAttribute('data-origem')?'Olá! Vim pela página de '+f.getAttribute('data-origem')+'. Sou ':'Olá! Sou ')+v('nome')+(v('empresa')?' da '+v('empresa'):'')+'.';
       if(serv.length)t+='\nPreciso de: '+serv.join(', ')+'.';
       if(v('mensagem'))t+='\n'+v('mensagem');
+      if(v('site'))t+='\nSite: '+v('site');
       if(v('whatsapp'))t+='\nMeu WhatsApp: '+v('whatsapp');
       // medição: o envio vale depois da validação, sem dado pessoal (só os serviços marcados)
       if(window.zyphyMedir)window.zyphyMedir('envio_formulario',{posicao:'formulario',servicos:serv.join(', ')});
