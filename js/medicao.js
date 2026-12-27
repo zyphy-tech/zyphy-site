@@ -65,12 +65,20 @@
     contarContato(evento, dados);
   };
 
+  // 3a. Código na mensagem do WhatsApp: arquivo padrão, carregado daqui para valer em toda página
+  // que tem medição sem precisar mexer em cada uma. Se não carregar, o botão funciona sem código.
+  var padrao = document.createElement('script');
+  padrao.src = '/js/codigo-whatsapp.js';
+  document.head.appendChild(padrao);
+
   // 3b. Contagem de contatos no painel da Zyphy (função contato-site do zyphy-painel). Não depende
   // do aviso de cookies porque não usa cookie nem guarda nada da pessoa: vai o tipo do contato, o
   // lugar do botão, a página, a página de entrada, como a visita chegou (anúncio, Google, outro
   // site, direto) e um código sorteado que vive só nesta aba (sessionStorage) e some ao fechar.
   // Nunca vai o endereço completo, o código do clique no anúncio (gclid) nem o que foi escrito no
   // formulário. O painel só aceita o que vem deste site (cabeçalho Origin).
+  // Em WhatsApp e formulário vai também o código que o js/codigo-whatsapp.js põe no fim da mensagem:
+  // quando a mensagem chega, é ele que mostra que a conversa começou.
   var PAINEL = 'https://gkqmdkjnptceshwhdffn.supabase.co/functions/v1/contato-site';
   var CHAVE_VISITA = 'zyphy_visita';
   var TIPO = { clique_whatsapp: 'whatsapp', clique_email: 'email', clique_telefone: 'telefone', envio_formulario: 'formulario' };
@@ -116,6 +124,7 @@
     };
     if (dados && dados.posicao) corpo.posicao = String(dados.posicao);
     if (visita.d) corpo.detalhe = visita.d;
+    if (window.codigoWhatsapp && (tipo === 'whatsapp' || tipo === 'formulario')) corpo.codigo = window.codigoWhatsapp.codigo;
     if (lingua === 'pt' || lingua === 'es' || lingua === 'en') corpo.idioma = lingua;
     // texto puro (sem preflight); se o envio falhar, o clique no botão segue normal
     try { navigator.sendBeacon(PAINEL, JSON.stringify(corpo)); } catch (e) {}
