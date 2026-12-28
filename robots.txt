@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.zyphy.com.br/sitemap.xml
+Sitemap: https://www.zyphy.com.br/blog/sitemap.xml

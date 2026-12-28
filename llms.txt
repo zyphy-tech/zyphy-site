@@ -18,5 +18,6 @@ Razão social: Zyphy Tecnologia da Informação Ltda · CNPJ 70.532.825/0001-32 
 
 - [Projetos](https://www.zyphy.com.br/projetos/): TECSI (site, SEO, Google Ads e acompanhamento), Vora Jewelry e TecNova.
 - [Como funciona](https://www.zyphy.com.br/como-funciona/): diagnóstico grátis, proposta fechada, construção com prévia, publicação e acompanhamento opcional.
+- [Blog](https://www.zyphy.com.br/blog/): textos da semana sobre sites, Google, anúncios, IA e automação, escritos para donos de pequenas e médias empresas, com as fontes citadas.
 - [Contato](https://www.zyphy.com.br/contato/)
 - [Política de privacidade](https://www.zyphy.com.br/privacidade/)
