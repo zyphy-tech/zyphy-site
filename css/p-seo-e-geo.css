@@ -20,3 +20,20 @@
 .dark h3{color:#FFFFFF}
 .tag{display:inline-flex;align-items:center;font-size:12px;font-weight:700;color:#0B6E6E;background:#E8F7F4;border-radius:999px;padding:5px 10px;align-self:flex-start}
 .provas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;width:100%}
+/* exemplo do diagnóstico */
+#exemplo + #diagnostico > div{padding-top:88px}
+.dgw{max-width:1180px;margin:0 auto;padding:104px 28px 0;display:flex;flex-direction:column;gap:40px}
+.dgw .s096cd20{max-width:560px}
+.dg{background:#FFFFFF;border:1px solid #DCE7E5;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px rgba(14,54,52,.10)}
+.dgt{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid #DCE7E5;font-size:16px}
+.dgt .tag{align-self:center}
+.dgl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#DCE7E5}
+.dgl>li{background:#FFFFFF;padding:28px 32px 32px;display:flex;flex-direction:column;gap:10px}
+.dl{font-size:14px;font-weight:600;color:#0B6E6E}
+.dgl h3{margin:0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.dgl p{margin:0;font-size:16px;line-height:1.5;color:#4F6B69}
+.dgl>.dgp{background:#0E3634;color:#FFFFFF}
+.dgp .dl{color:#00CBCC}
+.dgp ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:17px;font-weight:600;line-height:1.4}
+@media(max-width:900px){.dgl{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.dgw{padding:72px 20px 0;gap:28px}.dgl{grid-template-columns:1fr}.dgt{padding:18px 22px}.dgl>li{padding:22px 22px 24px}}
