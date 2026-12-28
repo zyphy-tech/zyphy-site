@@ -26,3 +26,5 @@
 !/projetos
 !/como-funciona
 !/contato
+# molde do blog: o painel da Zyphy busca esta página para montar /blog/ (ver docs/blog.md)
+!/modelo-do-blog

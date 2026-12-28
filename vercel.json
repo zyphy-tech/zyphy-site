@@ -5,7 +5,11 @@
   ],
   "rewrites": [
     { "source": "/questionario/", "destination": "https://zyphy-questionario.vercel.app/questionario/" },
-    { "source": "/questionario/:path*", "destination": "https://zyphy-questionario.vercel.app/questionario/:path*" }
+    { "source": "/questionario/:path*", "destination": "https://zyphy-questionario.vercel.app/questionario/:path*" },
+    { "source": "/blog/", "destination": "https://zyphy-blog.vercel.app/blog-publico/zyphytech" },
+    { "source": "/blog/sitemap.xml", "destination": "https://zyphy-blog.vercel.app/blog-publico/zyphytech/mapa.xml" },
+    { "source": "/blog/:post/capa.svg", "destination": "https://zyphy-blog.vercel.app/blog-publico/zyphytech/:post/capa.svg" },
+    { "source": "/blog/:post/", "destination": "https://zyphy-blog.vercel.app/blog-publico/zyphytech/:post" }
   ],
   "headers": [
     {
